@@ -19,7 +19,7 @@ export const Civ6FogOverlay: React.FC<Civ6FogOverlayProps> = ({ theme }) => {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage: `url('/assets/aistudio/parchement_90548154.jpg')`,
+          backgroundImage: `url('/assets/images/parchment.jpg')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',

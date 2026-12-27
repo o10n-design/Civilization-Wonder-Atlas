@@ -118,19 +118,19 @@ export const TopHUD: React.FC<TopHUDProps> = ({
       {/* Zone 1: Impeccable Brand Lockup */}
       <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
         <img
-          src="/assets/aistudio/civ-atlas_e8ca6186.png"
+          src="/assets/images/civ-atlas.png"
           alt="Civilization Atlas Logo"
           className="w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow-md shrink-0 transition-transform hover:scale-105"
         />
         <div className="flex flex-col">
           <span className="font-wordmark text-[1.125rem] sm:text-[1.25rem] text-[var(--ks-champagne)] font-semibold tracking-[0.08em] leading-tight whitespace-nowrap">
             {gameFilter === 'all'
-              ? 'CIVILIZATION ATLAS'
+              ? 'CIVILIZATION WONDERS'
               : `${(CIV_SERIES_LOGOS[gameFilter as keyof typeof CIV_SERIES_LOGOS]?.title || gameFilter).toUpperCase()} ATLAS`}
           </span>
           <span className="font-mono-eyebrow text-[9px] text-[var(--ks-text-muted)] tracking-[0.18em] leading-none">
             {gameFilter === 'all'
-              ? 'All 7 Series Editions · World & Natural Wonders'
+              ? "Sid Meier's Civilization Series Wonder Atlas"
               : `${CIV_SERIES_LOGOS[gameFilter as keyof typeof CIV_SERIES_LOGOS]?.title || 'Civilization'} Wonders & Relics`}
           </span>
         </div>

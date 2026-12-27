@@ -50,9 +50,137 @@ export default function App() {
   const footerStyleRef = useRef<HTMLDivElement>(null);
   const [showWorldWonders, setShowWorldWonders] = useState<boolean>(true);
   const [showNaturalWonders, setShowNaturalWonders] = useState<boolean>(true);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'world_wonder' | 'natural_wonder'>('all');
+  const [eraFilter, setEraFilter] = useState<string>('all');
+  const [yieldFilter, setYieldFilter] = useState<string>('all');
   const [isTourActive, setIsTourActive] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [, setCameraTrigger] = useState<number>(0);
+
+  // Sync category filter buttons with map marker layer visibility
+  const handleSelectCategoryFilter = useCallback((category: 'all' | 'world_wonder' | 'natural_wonder') => {
+    setCategoryFilter(category);
+    if (category === 'all') {
+      setShowWorldWonders(true);
+      setShowNaturalWonders(true);
+    } else if (category === 'world_wonder') {
+      setShowWorldWonders(true);
+      setShowNaturalWonders(false);
+    } else {
+      setShowWorldWonders(false);
+      setShowNaturalWonders(true);
+    }
+    civAudio.playSwitchSound();
+  }, []);
+
+  const syncCategoryFromVisibility = useCallback((nextWorld: boolean, nextNatural: boolean) => {
+    if (nextWorld && nextNatural) {
+      setCategoryFilter('all');
+    } else if (nextWorld && !nextNatural) {
+      setCategoryFilter('world_wonder');
+    } else if (!nextWorld && nextNatural) {
+      setCategoryFilter('natural_wonder');
+    }
+  }, []);
+
+  const handleToggleWorldWonders = useCallback(() => {
+    civAudio.playSwitchSound();
+    setShowWorldWonders((prev) => {
+      const next = !prev;
+      syncCategoryFromVisibility(next, showNaturalWonders);
+      return next;
+    });
+  }, [showNaturalWonders, syncCategoryFromVisibility]);
+
+  const handleToggleNaturalWonders = useCallback(() => {
+    civAudio.playSwitchSound();
+    setShowNaturalWonders((prev) => {
+      const next = !prev;
+      syncCategoryFromVisibility(showWorldWonders, next);
+      return next;
+    });
+  }, [showWorldWonders, syncCategoryFromVisibility]);
+
+  const handleClearFilters = useCallback(() => {
+    setEraFilter('all');
+    setYieldFilter('all');
+  }, []);
+
+  // Unified filtered wonders shared by both the left catalog and the world map
+  const filteredWonders = useMemo(() => {
+    return wonders.filter((w) => {
+      if (categoryFilter !== 'all' && w.type !== categoryFilter) {
+        return false;
+      }
+
+      if (eraFilter !== 'all' && w.era !== eraFilter) {
+        return false;
+      }
+
+      if (yieldFilter !== 'all') {
+        const y = w.yields;
+        if (yieldFilter === 'science' && (!y.science || y.science <= 0)) return false;
+        if (yieldFilter === 'culture' && (!y.culture || y.culture <= 0)) return false;
+        if (yieldFilter === 'faith' && (!y.faith || y.faith <= 0)) return false;
+        if (yieldFilter === 'gold' && (!y.gold || y.gold <= 0)) return false;
+        if (yieldFilter === 'happiness' && (!y.happiness || y.happiness <= 0)) return false;
+        if (yieldFilter === 'amenity' && (!y.amenity || y.amenity <= 0)) return false;
+        if (yieldFilter === 'housing' && (!y.housing || y.housing <= 0)) return false;
+        if (yieldFilter === 'appeal' && (!y.appeal || y.appeal <= 0)) return false;
+        if (yieldFilter === 'diplomacy' && (!y.diplomacy || y.diplomacy <= 0)) return false;
+        if (yieldFilter === 'production' && (!y.production || y.production <= 0)) return false;
+        if (yieldFilter === 'food' && (!y.food || y.food <= 0)) return false;
+        if (yieldFilter === 'tourism' && (!y.tourism || y.tourism <= 0)) return false;
+      }
+
+      if (searchQuery.trim()) {
+        const clean = (s: string) =>
+          s
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[-_]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        const query = clean(searchQuery);
+        const queryAlt = query.replace(/fyord/g, 'fjord');
+
+        const testMatch = (target?: string | null) => {
+          if (!target) return false;
+          const cleaned = clean(target);
+          return (
+            cleaned.includes(query) ||
+            cleaned.includes(queryAlt) ||
+            cleaned.replace(/fyord/g, 'fjord').includes(query) ||
+            cleaned.replace(/fjord/g, 'fyord').includes(query)
+          );
+        };
+
+        const matchesName = testMatch(w.name) || w.id.toLowerCase().includes(query.replace(/\s+/g, '-'));
+        const matchesCountry = testMatch(w.location.modernCountry);
+        const matchesRegion = testMatch(w.location.modernRegion);
+        const matchesTech = testMatch(w.techRequirement);
+        const matchesCivic = testMatch(w.civicRequirement);
+        const matchesPlacement = testMatch(w.placementRequirement);
+        const matchesBonus = w.bonuses.some((b) => testMatch(b));
+        const matchesAuthor = testMatch(w.quoteAuthor);
+        return (
+          matchesName ||
+          matchesCountry ||
+          matchesRegion ||
+          matchesTech ||
+          matchesCivic ||
+          matchesPlacement ||
+          matchesBonus ||
+          matchesAuthor
+        );
+      }
+
+      return true;
+    });
+  }, [wonders, categoryFilter, eraFilter, yieldFilter, searchQuery]);
 
   // Theme option (dark: Neo Kinpaku lacquer, light: luminous clean archival porcelain)
   const [theme, setTheme] = useState<AppTheme>(() => {
@@ -159,17 +287,19 @@ export default function App() {
     setIsRightOpen(true);
 
     // If selected landmark's marker category is currently toggled off, re-enable it so its map marker is visible
-    if (wonder.type === 'world_wonder') {
+    if (wonder.type === 'world_wonder' && !showWorldWonders) {
       setShowWorldWonders(true);
-    } else if (wonder.type === 'natural_wonder') {
+      syncCategoryFromVisibility(true, showNaturalWonders);
+    } else if (wonder.type === 'natural_wonder' && !showNaturalWonders) {
       setShowNaturalWonders(true);
+      syncCategoryFromVisibility(showWorldWonders, true);
     }
 
     // On moderate viewports, collapse left catalog so the map & right codex have plenty of breathing room
     if (typeof window !== 'undefined' && window.innerWidth < 1280) {
       setIsLeftOpen(false);
     }
-  }, []);
+  }, [showWorldWonders, showNaturalWonders, syncCategoryFromVisibility]);
 
   const handleSelectGameFilter = useCallback((filter: GameFilter) => {
     setGameFilter(filter);
@@ -284,11 +414,9 @@ export default function App() {
           return sequence[nextIndex];
         });
       } else if (e.key === '1') {
-        civAudio.playSwitchSound();
-        setShowWorldWonders((prev) => !prev);
+        handleToggleWorldWonders();
       } else if (e.key === '2') {
-        civAudio.playSwitchSound();
-        setShowNaturalWonders((prev) => !prev);
+        handleToggleNaturalWonders();
       } else if (e.key === ' ') {
         e.preventDefault();
         handleRandomWonder();
@@ -297,7 +425,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleNextWonder, handlePrevWonder, handleRandomWonder, handleToggleMute, handleToggleZenMode, handleToggleTheme, isCompletionArtOpen]);
+  }, [handleNextWonder, handlePrevWonder, handleRandomWonder, handleToggleMute, handleToggleZenMode, handleToggleTheme, handleToggleWorldWonders, handleToggleNaturalWonders, isCompletionArtOpen]);
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[var(--ks-lacquer)] select-none text-[var(--ks-text-warm)] font-body transition-colors">
@@ -317,15 +445,9 @@ export default function App() {
           setMapStyle(style);
         }}
         showWorldWonders={showWorldWonders}
-        onToggleWorldWonders={() => {
-          civAudio.playSwitchSound();
-          setShowWorldWonders(!showWorldWonders);
-        }}
+        onToggleWorldWonders={handleToggleWorldWonders}
         showNaturalWonders={showNaturalWonders}
-        onToggleNaturalWonders={() => {
-          civAudio.playSwitchSound();
-          setShowNaturalWonders(!showNaturalWonders);
-        }}
+        onToggleNaturalWonders={handleToggleNaturalWonders}
         isTourActive={isTourActive}
         onToggleTour={() => setIsTourActive(!isTourActive)}
         isMuted={isMuted}
@@ -352,7 +474,7 @@ export default function App() {
       {/* 2. Full Bleed World Map */}
       <main className="absolute inset-0 pt-14 z-0">
         <WorldMap
-          wonders={wonders}
+          wonders={filteredWonders}
           selectedWonder={selectedWonder}
           onSelectWonder={handleSelectWonder}
           onDeselect={() => setSelectedWonder(null)}
@@ -369,12 +491,22 @@ export default function App() {
       {!isZenMode && (
         <LeftPanel
           wonders={allWonders}
+          filteredWonders={filteredWonders}
           selectedWonder={selectedWonder}
           onSelectWonder={handleSelectWonder}
           isOpen={isLeftOpen}
           onToggleOpen={() => setIsLeftOpen(!isLeftOpen)}
           gameFilter={gameFilter}
           onSelectGameFilter={handleSelectGameFilter}
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          categoryFilter={categoryFilter}
+          onSelectCategoryFilter={handleSelectCategoryFilter}
+          eraFilter={eraFilter}
+          onEraFilterChange={setEraFilter}
+          yieldFilter={yieldFilter}
+          onYieldFilterChange={setYieldFilter}
+          onClearFilters={handleClearFilters}
           theme={theme}
         />
       )}
@@ -493,10 +625,7 @@ export default function App() {
             type="button"
             role="switch"
             aria-checked={showWorldWonders}
-            onClick={() => {
-              civAudio.playSwitchSound();
-              setShowWorldWonders((prev) => !prev);
-            }}
+            onClick={handleToggleWorldWonders}
             className={`flex items-center gap-1.5 px-2 py-0.5 rounded-xs transition-all cursor-pointer font-medium border select-none ${
               showWorldWonders
                 ? 'bg-[var(--ks-graphite)] hover:bg-[var(--ks-graphite-2)] text-[var(--ks-champagne)] border-[var(--ks-kinpaku)]/40 shadow-xs'
@@ -536,10 +665,7 @@ export default function App() {
             type="button"
             role="switch"
             aria-checked={showNaturalWonders}
-            onClick={() => {
-              civAudio.playSwitchSound();
-              setShowNaturalWonders((prev) => !prev);
-            }}
+            onClick={handleToggleNaturalWonders}
             className={`flex items-center gap-1.5 px-2 py-0.5 rounded-xs transition-all cursor-pointer font-medium border select-none ${
               showNaturalWonders
                 ? 'bg-[var(--ks-graphite)] hover:bg-[var(--ks-graphite-2)] text-[var(--ks-champagne)] border-[var(--ks-patina)]/40 shadow-xs'

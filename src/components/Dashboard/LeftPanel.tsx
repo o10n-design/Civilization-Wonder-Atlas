@@ -155,7 +155,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <img
-                  src="/assets/aistudio/civ-atlas_e8ca6186.png"
+                  src="/assets/images/civ-atlas.png"
                   alt=""
                   className="w-5 h-5 object-contain shrink-0"
                 />

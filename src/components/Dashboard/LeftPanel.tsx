@@ -4,7 +4,7 @@ import { CivWonder, CivEra, GameFilter } from '../../types/wonder';
 import { YieldBadge } from '../Common/YieldBadge';
 import { getCountryFlag } from '../../utils/countryFlags';
 import { getCivSeriesLogo, getWonderTypeLogo, CIV_SERIES_LOGOS } from '../../data/civSeriesLogos';
-import { getWonderAvatarUrl, getWonderAvatarFallback } from '../../utils/wonderAvatar';
+import { getWonderAvatarUrl, getWonderAvatarFallback, isCutoutWonderAvatar } from '../../utils/wonderAvatar';
 
 interface LeftPanelProps {
   wonders: CivWonder[];
@@ -425,15 +425,16 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
 
                       {/* Wonder Icon Thumbnail - 48px / w-12 h-12 with guaranteed resolution */}
                       {(() => {
-                        const avatarUrl = getWonderAvatarUrl(wonder);
-                        const fallbackUrl = getWonderAvatarFallback(wonder);
+                        const avatarUrl = getWonderAvatarUrl(wonder, theme);
+                        const fallbackUrl = getWonderAvatarFallback(wonder, theme);
+                        const isCutout = isCutoutWonderAvatar(avatarUrl);
                         return avatarUrl ? (
                           <div className="relative w-12 h-12 shrink-0 self-center">
                             <img
                               src={avatarUrl}
                               alt={wonder.name}
                               referrerPolicy="no-referrer"
-                              className="w-12 h-12 rounded-full object-cover border border-[var(--ks-rule)] bg-[var(--ks-lacquer-deep)] p-0.5 shadow-sm transition-transform hover:scale-105"
+                              className={`w-12 h-12 rounded-full ${isCutout ? 'object-contain p-1' : 'object-cover p-0.5'} border border-[var(--ks-rule)] bg-[var(--ks-lacquer-deep)] shadow-sm transition-transform hover:scale-105`}
                               onError={(e) => {
                                 const img = e.currentTarget as HTMLImageElement;
                                 if (img.src !== fallbackUrl) {

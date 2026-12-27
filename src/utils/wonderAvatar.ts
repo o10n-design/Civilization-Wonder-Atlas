@@ -88,6 +88,75 @@ const BESPOKE_SVG_ICONS: Record<string, string> = {
   'ha-long-bay': '/assets/wonder-icons/ha-long-bay.svg'
 };
 
+/**
+ * Authentic local Civ VI icons downloaded to /public/assets/images/icons/civ6/
+ * Prevents 403 hotlink failures and fixes mismatched fuzzy aliases (e.g. Bolshoi, Potala, St. Basil's).
+ */
+const CIV6_LOCAL_ICONS: Record<string, string> = {
+  'civ6-amundsen-scott-research-station': '/assets/images/icons/civ6/amundsen-scott-research-station.webp',
+  'civ6-angkor-wat': '/assets/images/icons/civ6/angkor-wat.webp',
+  'civ6-apadana': '/assets/images/icons/civ6/apadana.webp',
+  'civ6-bermuda-triangle': '/assets/images/icons/civ6/bermuda-triangle.webp',
+  'civ6-biosph-re': '/assets/images/icons/civ6/biosph-re.webp',
+  'civ6-bolshoi-theatre': '/assets/images/icons/civ6/bolshoi-theatre.webp',
+  'civ6-casa-de-contrataci-n': '/assets/images/icons/civ6/casa-de-contrataci-n.webp',
+  'civ6-chocolate-hills': '/assets/images/icons/civ6/chocolate-hills.webp',
+  'civ6-cliffs-of-dover': '/assets/images/icons/civ6/cliffs-of-dover.webp',
+  'civ6-crater-lake': '/assets/images/icons/civ6/crater-lake.webp',
+  'civ6-dead-sea': '/assets/images/icons/civ6/dead-sea.webp',
+  'civ6-delicate-arch': '/assets/images/icons/civ6/delicate-arch.webp',
+  'civ6-est-dio-do-maracan': '/assets/images/icons/civ6/est-dio-do-maracan.webp',
+  'civ6-etemenanki': '/assets/images/icons/civ6/etemenanki.webp',
+  'civ6-eye-of-the-sahara': '/assets/images/icons/civ6/eye-of-the-sahara.webp',
+  'civ6-eyjafjallaj-kull': '/assets/images/icons/civ6/eyjafjallaj-kull.webp',
+  'civ6-gal-pagos-islands': '/assets/images/icons/civ6/gal-pagos-islands.webp',
+  'civ6-giant-s-causeway': '/assets/images/icons/civ6/giant-s-causeway.webp',
+  'civ6-gobustan': '/assets/images/icons/civ6/gobustan.webp',
+  'civ6-golden-gate-bridge': '/assets/images/icons/civ6/golden-gate-bridge.webp',
+  'civ6-great-bath': '/assets/images/icons/civ6/great-bath.webp',
+  'civ6-great-zimbabwe': '/assets/images/icons/civ6/great-zimbabwe.webp',
+  'civ6-hermitage': '/assets/images/icons/civ6/hermitage.webp',
+  'civ6-huey-teocalli': '/assets/images/icons/civ6/huey-teocalli.webp',
+  'civ6-ik-kil': '/assets/images/icons/civ6/ik-kil.webp',
+  'civ6-jebel-barkal': '/assets/images/icons/civ6/jebel-barkal.webp',
+  'civ6-kilwa-kisiwani': '/assets/images/icons/civ6/kilwa-kisiwani.webp',
+  'civ6-kotoku-in': '/assets/images/icons/civ6/kotoku-in.webp',
+  'civ6-lysefjorden': '/assets/images/icons/civ6/lysefjorden.webp',
+  'civ6-mahabodhi-temple': '/assets/images/icons/civ6/mahabodhi-temple.webp',
+  'civ6-mato-tipila': '/assets/images/icons/civ6/mato-tipila.webp',
+  'civ6-matterhorn': '/assets/images/icons/civ6/matterhorn.webp',
+  'civ6-meenakshi-temple': '/assets/images/icons/civ6/meenakshi-temple.webp',
+  'civ6-mont-saint-michel': '/assets/images/icons/civ6/mont-saint-michel.webp',
+  'civ6-mount-everest': '/assets/images/icons/civ6/mount-everest.webp',
+  'civ6-mount-kilimanjaro': '/assets/images/icons/civ6/mount-kilimanjaro.webp',
+  'civ6-mount-roraima': '/assets/images/icons/civ6/mount-roraima.webp',
+  'civ6-oxford-university': '/assets/images/icons/civ6/oxford-university.webp',
+  'civ6-paititi': '/assets/images/icons/civ6/paititi.webp',
+  'civ6-pamukkale': '/assets/images/icons/civ6/pamukkale.webp',
+  'civ6-panama-canal': '/assets/images/icons/civ6/panama-canal.webp',
+  'civ6-pantanal': '/assets/images/icons/civ6/pantanal.webp',
+  'civ6-piopiotahi': '/assets/images/icons/civ6/piopiotahi.webp',
+  'civ6-potala-palace': '/assets/images/icons/civ6/potala-palace.webp',
+  'civ6-ruhr-valley': '/assets/images/icons/civ6/ruhr-valley.webp',
+  'civ6-sahara-el-beyda': '/assets/images/icons/civ6/sahara-el-beyda.webp',
+  'civ6-st-basil-s-cathedral': '/assets/images/icons/civ6/st-basil-s-cathedral.webp',
+  'civ6-temple-of-artemis': '/assets/images/icons/civ6/temple-of-artemis.webp',
+  'civ6-torre-de-bel-m': '/assets/images/icons/civ6/torre-de-bel-m.webp',
+  'civ6-torres-del-paine': '/assets/images/icons/civ6/torres-del-paine.webp',
+  'civ6-tsingy-de-bemaraha': '/assets/images/icons/civ6/tsingy-de-bemaraha.webp',
+  'civ6-ubsunur-hollow': '/assets/images/icons/civ6/ubsunur-hollow.webp',
+  'civ6-venetian-arsenal': '/assets/images/icons/civ6/venetian-arsenal.webp',
+  'civ6-yosemite': '/assets/images/icons/civ6/yosemite.webp',
+  'civ6-zhangye-danxia': '/assets/images/icons/civ6/zhangye-danxia.webp',
+};
+
+/**
+ * Returns true when an avatar URL is a transparent cutout or hex icon that should use object-contain.
+ */
+export function isCutoutWonderAvatar(url: string): boolean {
+  return url.includes('/assets/images/icons/civ6/');
+}
+
 function normalizeId(idOrName: string): string {
   return idOrName
     .toLowerCase()
@@ -99,9 +168,12 @@ function normalizeId(idOrName: string): string {
 
 /**
  * Returns a guaranteed valid avatar icon URL for any wonder across the entire 7-game series.
- * Prioritizes local PNGs and bespoke SVGs so images load instantly with 0% failure rate.
+ * Prioritizes local PNGs, local Civ VI WebPs, and bespoke SVGs so images load instantly with 0% failure rate.
  */
-export function getWonderAvatarUrl(wonder: CivWonder): string {
+export function getWonderAvatarUrl(wonder: CivWonder, theme: 'dark' | 'light' = 'dark'): string {
+  // 0. Check exact local Civ VI icons first (overrides any fuzzy alias fallback)
+  if (CIV6_LOCAL_ICONS[wonder.id]) return CIV6_LOCAL_ICONS[wonder.id];
+
   const normId = normalizeId(wonder.id);
   const normName = normalizeId(wonder.name);
 
@@ -135,17 +207,17 @@ export function getWonderAvatarUrl(wonder: CivWonder): string {
   if (normName.includes('theatre') || normName.includes('theater')) return BESPOKE_SVG_ICONS['shakespeares-theatre'];
 
   // 6. Safe universal fallback: Civilization series Roman numeral logo or wonder type badge
-  const seriesLogo = getCivSeriesLogo(wonder.game || 'civ5', 'auto', 'dark');
+  const seriesLogo = getCivSeriesLogo(wonder.game || 'civ5', 'auto', theme);
   if (seriesLogo) return seriesLogo;
 
-  return getWonderTypeLogo(wonder.type, 'auto', 'dark');
+  return getWonderTypeLogo(wonder.type, 'auto', theme);
 }
 
 /**
  * Returns a safe fallback image URL when an <img> fails to load
  */
-export function getWonderAvatarFallback(wonder: CivWonder): string {
-  const seriesLogo = getCivSeriesLogo(wonder.game || 'civ5', 'auto', 'dark');
+export function getWonderAvatarFallback(wonder: CivWonder, theme: 'dark' | 'light' = 'dark'): string {
+  const seriesLogo = getCivSeriesLogo(wonder.game || 'civ5', 'auto', theme);
   if (seriesLogo) return seriesLogo;
-  return getWonderTypeLogo(wonder.type, 'auto', 'dark');
+  return getWonderTypeLogo(wonder.type, 'auto', theme);
 }

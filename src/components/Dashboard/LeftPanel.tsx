@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Search, ChevronLeft, X, SlidersHorizontal } from 'lucide-react';
 import { CivWonder, CivEra, GameFilter } from '../../types/wonder';
 import { YieldBadge } from '../Common/YieldBadge';
@@ -8,29 +8,45 @@ import { getWonderAvatarUrl, getWonderAvatarFallback, isCutoutWonderAvatar } fro
 
 interface LeftPanelProps {
   wonders: CivWonder[];
+  filteredWonders: CivWonder[];
   selectedWonder: CivWonder | null;
   onSelectWonder: (wonder: CivWonder) => void;
   isOpen: boolean;
   onToggleOpen: () => void;
   gameFilter: GameFilter;
   onSelectGameFilter: (filter: GameFilter) => void;
+  searchQuery: string;
+  onSearchQueryChange: (value: string) => void;
+  categoryFilter: 'all' | 'world_wonder' | 'natural_wonder';
+  onSelectCategoryFilter: (value: 'all' | 'world_wonder' | 'natural_wonder') => void;
+  eraFilter: string;
+  onEraFilterChange: (value: string) => void;
+  yieldFilter: string;
+  onYieldFilterChange: (value: string) => void;
+  onClearFilters: () => void;
   theme?: 'dark' | 'light';
 }
 
 export const LeftPanel: React.FC<LeftPanelProps> = ({
   wonders,
+  filteredWonders,
   selectedWonder,
   onSelectWonder,
   isOpen,
   onToggleOpen,
   gameFilter,
   onSelectGameFilter,
+  searchQuery,
+  onSearchQueryChange,
+  categoryFilter,
+  onSelectCategoryFilter,
+  eraFilter,
+  onEraFilterChange,
+  yieldFilter,
+  onYieldFilterChange,
+  onClearFilters,
   theme = 'dark'
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<'all' | 'world_wonder' | 'natural_wonder'>('all');
-  const [eraFilter, setEraFilter] = useState<string>('all');
-  const [yieldFilter, setYieldFilter] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
 
   // Available Eras across all 7 editions
@@ -47,91 +63,6 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
     'Information',
     'Future'
   ];
-
-  // Filtered wonders
-  const filteredWonders = useMemo(() => {
-    return wonders.filter((w) => {
-      // Game filter
-      if (gameFilter !== 'all') {
-        const itemGame = w.game || 'civ5';
-        if (itemGame !== gameFilter) return false;
-      }
-
-      // Category filter
-      if (categoryFilter !== 'all' && w.type !== categoryFilter) {
-        return false;
-      }
-
-      // Era filter
-      if (eraFilter !== 'all' && w.era !== eraFilter) {
-        return false;
-      }
-
-      // Yield filter
-      if (yieldFilter !== 'all') {
-        const y = w.yields;
-        if (yieldFilter === 'science' && (!y.science || y.science <= 0)) return false;
-        if (yieldFilter === 'culture' && (!y.culture || y.culture <= 0)) return false;
-        if (yieldFilter === 'faith' && (!y.faith || y.faith <= 0)) return false;
-        if (yieldFilter === 'gold' && (!y.gold || y.gold <= 0)) return false;
-        if (yieldFilter === 'happiness' && (!y.happiness || y.happiness <= 0)) return false;
-        if (yieldFilter === 'amenity' && (!y.amenity || y.amenity <= 0)) return false;
-        if (yieldFilter === 'housing' && (!y.housing || y.housing <= 0)) return false;
-        if (yieldFilter === 'appeal' && (!y.appeal || y.appeal <= 0)) return false;
-        if (yieldFilter === 'diplomacy' && (!y.diplomacy || y.diplomacy <= 0)) return false;
-        if (yieldFilter === 'production' && (!y.production || y.production <= 0)) return false;
-        if (yieldFilter === 'food' && (!y.food || y.food <= 0)) return false;
-        if (yieldFilter === 'tourism' && (!y.tourism || y.tourism <= 0)) return false;
-      }
-
-      // Search query
-      if (searchQuery.trim()) {
-        const clean = (s: string) =>
-          s
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[-_]/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
-
-        const query = clean(searchQuery);
-        const queryAlt = query.replace(/fyord/g, 'fjord');
-
-        const testMatch = (target?: string | null) => {
-          if (!target) return false;
-          const cleaned = clean(target);
-          return (
-            cleaned.includes(query) ||
-            cleaned.includes(queryAlt) ||
-            cleaned.replace(/fyord/g, 'fjord').includes(query) ||
-            cleaned.replace(/fjord/g, 'fyord').includes(query)
-          );
-        };
-
-        const matchesName = testMatch(w.name) || w.id.toLowerCase().includes(query.replace(/\s+/g, '-'));
-        const matchesCountry = testMatch(w.location.modernCountry);
-        const matchesRegion = testMatch(w.location.modernRegion);
-        const matchesTech = testMatch(w.techRequirement);
-        const matchesCivic = testMatch(w.civicRequirement);
-        const matchesPlacement = testMatch(w.placementRequirement);
-        const matchesBonus = w.bonuses.some((b) => testMatch(b));
-        const matchesAuthor = testMatch(w.quoteAuthor);
-        return (
-          matchesName ||
-          matchesCountry ||
-          matchesRegion ||
-          matchesTech ||
-          matchesCivic ||
-          matchesPlacement ||
-          matchesBonus ||
-          matchesAuthor
-        );
-      }
-
-      return true;
-    });
-  }, [wonders, gameFilter, categoryFilter, eraFilter, yieldFilter, searchQuery]);
 
   // Counts for the current game filter context
   const currentTotal = wonders.filter((w) => gameFilter === 'all' || (w.game || 'civ5') === gameFilter).length;
@@ -214,13 +145,13 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => onSearchQueryChange(e.target.value)}
                 placeholder="Search catalog, civics, techs, era..."
                 className="w-full bg-[var(--ks-lacquer-deep)] border border-[var(--ks-rule)] rounded-xs pl-8 pr-7 py-1.5 text-xs text-[var(--ks-champagne)] placeholder-[var(--ks-text-faint)] focus:outline-none focus:border-[var(--ks-kinpaku)] transition-all font-body"
               />
               {searchQuery && (
                 <button
-                  onClick={() => setSearchQuery('')}
+                  onClick={() => onSearchQueryChange('')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ks-text-muted)] hover:text-[var(--ks-champagne)]"
                 >
                   <X className="w-3 h-3" />
@@ -231,7 +162,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             {/* Category Switcher */}
             <div className="mt-2 grid grid-cols-3 gap-1 bg-[var(--ks-graphite)] p-0.5 rounded-xs border border-[var(--ks-rule)]">
               <button
-                onClick={() => setCategoryFilter('all')}
+                onClick={() => onSelectCategoryFilter('all')}
                 className={`py-1 text-xs font-medium rounded-xs transition-all whitespace-nowrap ${
                   categoryFilter === 'all'
                     ? 'bg-[var(--ks-graphite-pill)] text-[var(--ks-champagne)] shadow-xs'
@@ -241,7 +172,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 All ({currentTotal})
               </button>
               <button
-                onClick={() => setCategoryFilter('world_wonder')}
+                onClick={() => onSelectCategoryFilter('world_wonder')}
                 className={`py-1 text-xs font-medium rounded-xs transition-all whitespace-nowrap ${
                   categoryFilter === 'world_wonder'
                     ? 'bg-[var(--ks-graphite-pill)] text-[var(--ks-kinpaku)] shadow-xs font-semibold'
@@ -251,7 +182,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 World ({worldCount})
               </button>
               <button
-                onClick={() => setCategoryFilter('natural_wonder')}
+                onClick={() => onSelectCategoryFilter('natural_wonder')}
                 className={`py-1 text-xs font-medium rounded-xs transition-all whitespace-nowrap ${
                   categoryFilter === 'natural_wonder'
                     ? 'bg-[var(--ks-graphite-pill)] text-[var(--ks-patina)] shadow-xs font-semibold'
@@ -275,10 +206,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               </button>
               {(eraFilter !== 'all' || yieldFilter !== 'all') && (
                 <button
-                  onClick={() => {
-                    setEraFilter('all');
-                    setYieldFilter('all');
-                  }}
+                  onClick={onClearFilters}
                   className="font-mono text-[9px] uppercase tracking-wider text-[var(--ks-text-muted)] hover:text-[var(--ks-kinpaku)] transition-colors"
                 >
                   Clear Filters
@@ -294,7 +222,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                   </span>
                   <select
                     value={eraFilter}
-                    onChange={(e) => setEraFilter(e.target.value)}
+                    onChange={(e) => onEraFilterChange(e.target.value)}
                     className="w-full bg-[var(--ks-lacquer-deep)] border border-[var(--ks-rule)] rounded-xs px-2.5 py-1.5 text-xs text-[var(--ks-champagne)] focus:outline-none focus:border-[var(--ks-kinpaku)]"
                   >
                     <option value="all">All Eras (Ancient to Information)</option>
@@ -312,7 +240,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                   </span>
                   <select
                     value={yieldFilter}
-                    onChange={(e) => setYieldFilter(e.target.value)}
+                    onChange={(e) => onYieldFilterChange(e.target.value)}
                     className="w-full bg-[var(--ks-lacquer-deep)] border border-[var(--ks-rule)] rounded-xs px-2.5 py-1.5 text-xs text-[var(--ks-champagne)] focus:outline-none focus:border-[var(--ks-kinpaku)]"
                   >
                     <option value="all">All Strategic Yields</option>

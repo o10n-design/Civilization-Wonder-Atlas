@@ -21,7 +21,7 @@ import { getYieldIconUrl } from '../../data/yieldIcons';
 import { getCountryFlag } from '../../utils/countryFlags';
 import { getWonderCounterparts } from '../../utils/wonderCounterparts';
 import { getCivSeriesLogo, getWonderTypeLogo, CIV_SERIES_LOGOS, CivSeriesGame } from '../../data/civSeriesLogos';
-import { getWonderAvatarUrl, getWonderAvatarFallback } from '../../utils/wonderAvatar';
+import { getWonderAvatarUrl, getWonderAvatarFallback, isCutoutWonderAvatar } from '../../utils/wonderAvatar';
 
 interface RightPanelProps {
   wonder: CivWonder | null;
@@ -183,14 +183,15 @@ export const RightPanel: React.FC<RightPanelProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3 min-w-0">
               {(() => {
-                const avatarUrl = getWonderAvatarUrl(wonder);
-                const fallbackUrl = getWonderAvatarFallback(wonder);
+                const avatarUrl = getWonderAvatarUrl(wonder, theme);
+                const fallbackUrl = getWonderAvatarFallback(wonder, theme);
+                const isCutout = isCutoutWonderAvatar(avatarUrl);
                 return avatarUrl ? (
                   <img
                     src={avatarUrl}
                     alt={wonder.name}
                     referrerPolicy="no-referrer"
-                    className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-[var(--ks-rule)] p-1 bg-[var(--ks-lacquer-deep)] object-cover shrink-0 mt-0.5 shadow-md"
+                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-[var(--ks-rule)] p-1 bg-[var(--ks-lacquer-deep)] ${isCutout ? 'object-contain' : 'object-cover'} shrink-0 mt-0.5 shadow-md`}
                     onError={(e) => {
                       const img = e.currentTarget as HTMLImageElement;
                       if (img.src !== fallbackUrl) {

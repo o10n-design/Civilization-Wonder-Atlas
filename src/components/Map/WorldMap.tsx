@@ -4,7 +4,7 @@ import { CivWonder, MapTileStyle } from '../../types/wonder';
 import { getYieldIconUrl } from '../../data/yieldIcons';
 import { getCountryFlag } from '../../utils/countryFlags';
 import { getCivSeriesLogo, getWonderTypeLogo, CIV_SERIES_LOGOS } from '../../data/civSeriesLogos';
-import { getWonderAvatarUrl, getWonderAvatarFallback } from '../../utils/wonderAvatar';
+import { getWonderAvatarUrl, getWonderAvatarFallback, isCutoutWonderAvatar } from '../../utils/wonderAvatar';
 import { Plus, Minus, Maximize2 } from 'lucide-react';
 import { Civ6FogOverlay } from './Civ6FogOverlay';
 
@@ -180,11 +180,12 @@ export const WorldMap: React.FC<WorldMapProps> = ({
     filteredWonders.forEach((wonder) => {
       const isSelected = selectedWonder?.id === wonder.id;
       const isWorld = wonder.type === 'world_wonder';
-      const avatarUrl = getWonderAvatarUrl(wonder);
-      const fallbackUrl = getWonderAvatarFallback(wonder);
+      const avatarUrl = getWonderAvatarUrl(wonder, theme);
+      const fallbackUrl = getWonderAvatarFallback(wonder, theme);
+      const avatarFitClass = isCutoutWonderAvatar(avatarUrl) ? 'object-contain' : 'object-cover';
 
       const iconImgHtml = avatarUrl
-        ? `<img src="${avatarUrl}" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full object-cover p-0.5" alt="${wonder.name}" onerror="this.onerror=null; this.src='${fallbackUrl}';" />`
+        ? `<img src="${avatarUrl}" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full ${avatarFitClass} p-0.5" alt="${wonder.name}" onerror="this.onerror=null; this.src='${fallbackUrl}';" />`
         : isWorld
         ? `<svg viewBox="0 0 100 100" class="w-5 h-5 text-[var(--ks-kinpaku)]"><polygon points="50 15, 85 85, 15 85" fill="none" stroke="currentColor" stroke-width="6"/></svg>`
         : `<svg viewBox="0 0 100 100" class="w-5 h-5 text-[var(--ks-patina)]"><path d="M28 70 L48 34 L60 52 L68 40 L80 70 Z" fill="none" stroke="currentColor" stroke-width="6"/></svg>`;
@@ -270,15 +271,16 @@ export const WorldMap: React.FC<WorldMapProps> = ({
       const categoryIconUrl = getWonderTypeLogo(wonder.type, 'auto', theme);
       const gameIconUrl = getCivSeriesLogo(wonder.game || 'civ5', 'auto', theme);
 
-      const popupAvatarUrl = getWonderAvatarUrl(wonder);
-      const popupFallbackUrl = getWonderAvatarFallback(wonder);
+      const popupAvatarUrl = getWonderAvatarUrl(wonder, theme);
+      const popupFallbackUrl = getWonderAvatarFallback(wonder, theme);
+      const popupAvatarFitClass = isCutoutWonderAvatar(popupAvatarUrl) ? 'object-contain' : 'object-cover';
 
       const popupHtml = `
         <div class="p-3 font-body text-[var(--ks-text-warm)] w-max max-w-[420px] bg-[var(--ks-raised-lacquer)]">
           <div class="flex items-center gap-2.5 mb-2">
             ${
               popupAvatarUrl
-                ? `<img src="${popupAvatarUrl}" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full border border-[var(--ks-rule)] p-0.5 bg-[var(--ks-lacquer-deep)] shrink-0 object-cover" alt="" onerror="this.onerror=null; this.src='${popupFallbackUrl}';" />`
+                ? `<img src="${popupAvatarUrl}" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full border border-[var(--ks-rule)] p-0.5 bg-[var(--ks-lacquer-deep)] shrink-0 ${popupAvatarFitClass}" alt="" onerror="this.onerror=null; this.src='${popupFallbackUrl}';" />`
                 : ''
             }
             <div class="min-w-0 flex-1">

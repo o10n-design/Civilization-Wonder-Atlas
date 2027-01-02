@@ -79,41 +79,41 @@ export const RightPanel: React.FC<RightPanelProps> = ({
   return (
     <aside className="fixed right-3 sm:right-5 top-16 bottom-4 z-30 w-84 sm:w-92 md:w-[420px] max-w-[calc(100vw-24px)] pointer-events-auto flex flex-col animate-in fade-in slide-in-from-right-4 duration-200">
       <div className="w-full h-full bg-[var(--ks-raised-lacquer)] rounded-xs flex flex-col overflow-hidden shadow-2xl border border-[var(--ks-rule)]">
-        {/* Panel Header */}
-        <div className="px-4 py-3 border-b border-[var(--ks-rule)] bg-[var(--ks-lacquer-deep)] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            <div className="inline-flex items-center gap-1.5">
-              <img
-                src={getWonderTypeLogo(wonder.type, 'auto', theme)}
-                alt={isWorld ? 'World Wonder' : 'Natural Wonder'}
-                className="w-4.5 h-4.5 object-contain shrink-0"
-              />
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] font-bold text-[var(--ks-champagne)]">
-                {isWorld ? 'World Wonder' : 'Natural Wonder'}
-              </span>
-            </div>
-            <span className="text-[var(--ks-rule)]">·</span>
-            <div className="inline-flex items-center gap-1.5">
-              <img
-                src={getCivSeriesLogo(wonder.game || 'civ5', 'auto', theme)}
-                alt={CIV_SERIES_LOGOS[wonder.game || 'civ5']?.title || 'Civilization'}
-                className="w-4.5 h-4.5 object-contain shrink-0"
-              />
-              <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--ks-champagne)]">
-                {CIV_SERIES_LOGOS[wonder.game || 'civ5']?.title || 'Civ ' + (wonder.game?.replace('civ', '').toUpperCase())}
-              </span>
-            </div>
+        {/* Compact Single-Line Utility Header */}
+        <div className="px-4 py-2 border-b border-[var(--ks-rule)] bg-[var(--ks-lacquer-deep)] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
+            <img
+              src={getWonderTypeLogo(wonder.type, 'auto', theme)}
+              alt={isWorld ? 'World Wonder' : 'Natural Wonder'}
+              className="w-4 h-4 object-contain shrink-0"
+            />
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] font-semibold text-[var(--ks-champagne)] truncate">
+              {isWorld ? 'World Wonder' : 'Natural Wonder'}
+            </span>
+            {!counterparts.hasMultiple && (
+              <>
+                <span className="text-[var(--ks-rule)] shrink-0">·</span>
+                <img
+                  src={getCivSeriesLogo(wonder.game || 'civ5', 'auto', theme)}
+                  alt={CIV_SERIES_LOGOS[wonder.game || 'civ5']?.title || 'Civilization'}
+                  className="w-3.5 h-3.5 object-contain shrink-0"
+                />
+                <span className="font-mono text-[10px] text-[var(--ks-text-muted)] shrink-0">
+                  Civ {CIV_SERIES_LOGOS[wonder.game || 'civ5']?.romanNumeral || wonder.game?.replace('civ', '').toUpperCase()}
+                </span>
+              </>
+            )}
             {wonder.era && wonder.era !== 'Timeless' && (
               <>
-                <span className="text-[var(--ks-rule)]">·</span>
-                <span className="font-mono text-[10px] text-[var(--ks-text-muted)] font-medium">
+                <span className="text-[var(--ks-rule)] shrink-0">·</span>
+                <span className="font-mono text-[10px] text-[var(--ks-text-muted)] shrink-0">
                   {wonder.era}
                 </span>
               </>
             )}
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               onClick={onPrev}
               className="p-1 rounded-xs text-[var(--ks-text-muted)] hover:text-[var(--ks-champagne)] hover:bg-[var(--ks-graphite)] transition-colors"
@@ -130,7 +130,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="p-1 rounded-xs text-[var(--ks-text-muted)] hover:text-[var(--ks-champagne)] hover:bg-[var(--ks-graphite)] transition-colors ml-1"
+              className="p-1 rounded-xs text-[var(--ks-text-muted)] hover:text-[var(--ks-champagne)] hover:bg-[var(--ks-graphite)] transition-colors ml-0.5"
               title="Close Panel"
             >
               <X className="w-4 h-4" />
@@ -138,82 +138,72 @@ export const RightPanel: React.FC<RightPanelProps> = ({
           </div>
         </div>
 
-        {/* Edition Switcher Row Directly Below Header - Shown when wonder appears across multiple Civilization games */}
-        {counterparts.hasMultiple && (
-          <div className="px-4 py-2 border-b border-[var(--ks-rule)] bg-[var(--ks-lacquer-deep)]/90 flex items-center justify-between gap-2 shrink-0 flex-wrap">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--ks-kinpaku)] shrink-0" />
-              <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--ks-text-muted)] font-medium">
-                Appears in {counterparts.editions.length} series editions
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1 bg-[var(--ks-graphite)] p-0.5 rounded-xs border border-[var(--ks-rule)] shrink-0 overflow-x-auto no-scrollbar">
-              {counterparts.editions.map((editionWonder) => {
-                const eGame = (editionWonder.game || 'civ5') as CivSeriesGame;
-                const isCurrent = eGame === (wonder.game || 'civ5');
-                const logoInfo = CIV_SERIES_LOGOS[eGame];
-                return (
-                  <button
-                    key={editionWonder.id}
-                    type="button"
-                    onClick={() => {
-                      if (!isCurrent && onSelectWonder) {
-                        civAudio.playSwitchSound();
-                        onSelectWonder(editionWonder);
-                      }
-                    }}
-                    className={`px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
-                      isCurrent
-                        ? 'bg-[var(--ks-graphite-pill)] text-[var(--ks-champagne)] shadow-xs border border-[var(--ks-rule-strong)]'
-                        : 'text-[var(--ks-text-muted)] hover:text-[var(--ks-champagne)] hover:bg-[var(--ks-graphite-2)]'
-                    }`}
-                    title={`Switch Codex view to ${logoInfo?.title || eGame}`}
-                  >
-                    <span>{logoInfo?.romanNumeral ? `Civ ${logoInfo.romanNumeral}` : eGame.toUpperCase()}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Title, Icon & Coordinates Ribbon */}
+        {/* Hero Title, Icon, Location & Compact Edition Switcher */}
         <div className="px-4 pt-3.5 pb-3 border-b border-[var(--ks-rule)] bg-[var(--ks-raised-lacquer)] shrink-0">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3 min-w-0">
-              {(() => {
-                const avatarUrl = getWonderAvatarUrl(wonder, theme);
-                const fallbackUrl = getWonderAvatarFallback(wonder, theme);
-                const isCutout = isCutoutWonderAvatar(avatarUrl);
-                return avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={wonder.name}
-                    referrerPolicy="no-referrer"
-                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-[var(--ks-rule)] p-1 bg-[var(--ks-lacquer-deep)] ${isCutout ? 'object-contain' : 'object-cover'} shrink-0 mt-0.5 shadow-md`}
-                    onError={(e) => {
-                      const img = e.currentTarget as HTMLImageElement;
-                      if (img.src !== fallbackUrl) {
-                        img.src = fallbackUrl;
-                      }
-                    }}
-                  />
-                ) : null;
-              })()}
-              <div className="min-w-0">
-                <h2 className="font-headline text-2xl sm:text-3xl font-semibold text-[var(--ks-champagne)] leading-tight">
-                  {wonder.name}
-                </h2>
-                <div className="flex items-center gap-1.5 text-xs text-[var(--ks-text-muted)] mt-1 font-body">
-                  <span className="shrink-0 text-sm leading-none" title={wonder.location.modernCountry}>
-                    {getCountryFlag(wonder.location.modernCountry)}
-                  </span>
-                  <span>
-                    {wonder.location.modernRegion}, {wonder.location.modernCountry}
-                  </span>
-                </div>
+          <div className="flex items-start gap-3 min-w-0">
+            {(() => {
+              const avatarUrl = getWonderAvatarUrl(wonder, theme);
+              const fallbackUrl = getWonderAvatarFallback(wonder, theme);
+              const isCutout = isCutoutWonderAvatar(avatarUrl);
+              return avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={wonder.name}
+                  referrerPolicy="no-referrer"
+                  className={`w-14 h-14 sm:w-15 sm:h-15 rounded-full border border-[var(--ks-rule)] p-1 bg-[var(--ks-lacquer-deep)] ${isCutout ? 'object-contain' : 'object-cover'} shrink-0 mt-0.5 shadow-md`}
+                  onError={(e) => {
+                    const img = e.currentTarget as HTMLImageElement;
+                    if (img.src !== fallbackUrl) {
+                      img.src = fallbackUrl;
+                    }
+                  }}
+                />
+              ) : null;
+            })()}
+            <div className="min-w-0 flex-1">
+              <h2 className="font-headline text-2xl sm:text-[28px] font-semibold text-[var(--ks-champagne)] leading-tight">
+                {wonder.name}
+              </h2>
+              <div className="flex items-center gap-1.5 text-xs text-[var(--ks-text-muted)] mt-1 font-body">
+                <span className="shrink-0 text-sm leading-none" title={wonder.location.modernCountry}>
+                  {getCountryFlag(wonder.location.modernCountry)}
+                </span>
+                <span className="truncate">
+                  {wonder.location.modernRegion}, {wonder.location.modernCountry}
+                </span>
               </div>
+
+              {counterparts.hasMultiple && (
+                <div className="mt-2 flex items-center flex-wrap">
+                  <div className="inline-flex items-center gap-0.5 bg-[var(--ks-graphite)] p-0.5 rounded-xs border border-[var(--ks-rule)] overflow-x-auto no-scrollbar">
+                    {counterparts.editions.map((editionWonder) => {
+                      const eGame = (editionWonder.game || 'civ5') as CivSeriesGame;
+                      const isCurrent = eGame === (wonder.game || 'civ5');
+                      const logoInfo = CIV_SERIES_LOGOS[eGame];
+                      return (
+                        <button
+                          key={editionWonder.id}
+                          type="button"
+                          onClick={() => {
+                            if (!isCurrent && onSelectWonder) {
+                              civAudio.playSwitchSound();
+                              onSelectWonder(editionWonder);
+                            }
+                          }}
+                          className={`px-2 py-0.5 rounded-xs font-mono text-[10px] font-semibold tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+                            isCurrent
+                              ? 'bg-[var(--ks-raised-lacquer)] text-[var(--ks-champagne)] shadow-xs border border-[var(--ks-rule-strong)]'
+                              : 'text-[var(--ks-text-muted)] hover:text-[var(--ks-champagne)] hover:bg-[var(--ks-graphite-2)] border border-transparent'
+                          }`}
+                          title={`Switch view to ${logoInfo?.title || eGame}`}
+                        >
+                          {logoInfo?.romanNumeral ? `Civ ${logoInfo.romanNumeral}` : eGame.toUpperCase()}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

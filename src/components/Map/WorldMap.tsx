@@ -177,40 +177,45 @@ export const WorldMap: React.FC<WorldMapProps> = ({
       return true;
     });
 
-    filteredWonders.forEach((wonder) => {
+    filteredWonders.forEach((wonder, idx) => {
       const isSelected = selectedWonder?.id === wonder.id;
       const isWorld = wonder.type === 'world_wonder';
       const avatarUrl = getWonderAvatarUrl(wonder, theme);
       const fallbackUrl = getWonderAvatarFallback(wonder, theme);
       const avatarFitClass = isCutoutWonderAvatar(avatarUrl) ? 'object-contain' : 'object-cover';
+      const pulseDelay = `${((idx * 0.37) % 3.6).toFixed(2)}s`;
 
       const iconImgHtml = avatarUrl
-        ? `<img src="${avatarUrl}" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full ${avatarFitClass} p-0.5" alt="${wonder.name}" onerror="this.onerror=null; this.src='${fallbackUrl}';" />`
+        ? `<img src="${avatarUrl}" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full ${avatarFitClass} p-0.5 pointer-events-none" alt="${wonder.name}" onerror="this.onerror=null; this.src='${fallbackUrl}';" />`
         : isWorld
-        ? `<svg viewBox="0 0 100 100" class="w-5 h-5 text-[var(--ks-kinpaku)]"><polygon points="50 15, 85 85, 15 85" fill="none" stroke="currentColor" stroke-width="6"/></svg>`
-        : `<svg viewBox="0 0 100 100" class="w-5 h-5 text-[var(--ks-patina)]"><path d="M28 70 L48 34 L60 52 L68 40 L80 70 Z" fill="none" stroke="currentColor" stroke-width="6"/></svg>`;
+        ? `<svg viewBox="0 0 100 100" class="w-5 h-5 text-[var(--ks-kinpaku)] pointer-events-none"><polygon points="50 15, 85 85, 15 85" fill="none" stroke="currentColor" stroke-width="6"/></svg>`
+        : `<svg viewBox="0 0 100 100" class="w-5 h-5 text-[var(--ks-patina)] pointer-events-none"><path d="M28 70 L48 34 L60 52 L68 40 L80 70 Z" fill="none" stroke="currentColor" stroke-width="6"/></svg>`;
 
-      // Neo Kinpaku Marker: Gold or Patina with Dark Lacquer Core
+      // Neo Kinpaku Marker: Gold or Patina with Dark Lacquer Core + Smooth Pulse & Hover Scale
       const markerHtml = `
-        <div class="relative group cursor-pointer">
+        <div class="wonder-marker-root group ${isWorld ? 'is-world' : 'is-natural'} ${isSelected ? 'is-selected' : ''}">
           ${
             isSelected
-              ? `<div class="absolute -inset-2 rounded-full wonder-selection-pulse ${
+              ? `<div class="wonder-selected-halo ${
+                  isWorld ? 'bg-[var(--ks-kinpaku)]' : 'bg-[var(--ks-patina)]'
+                }"></div>
+                 <div class="absolute -inset-2 rounded-full wonder-selection-pulse ${
                   isWorld ? 'bg-[var(--ks-kinpaku)]' : 'bg-[var(--ks-patina)]'
                 }"></div>`
-              : ''
+              : `<div class="wonder-ambient-pulse" style="animation-delay: ${pulseDelay};"></div>`
           }
-          <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 transform hover:scale-125 shadow-xl bg-[var(--ks-lacquer-deep)] ${
+          <div class="wonder-hover-ring"></div>
+          <div class="wonder-marker-disc w-10 h-10 rounded-full flex items-center justify-center shadow-xl bg-[var(--ks-lacquer-deep)] ${
             isSelected
               ? isWorld
-                ? 'scale-125 z-50 border-2 border-[var(--ks-kinpaku)] ring-4 ring-[var(--ks-rule-strong)] shadow-[0_0_18px_rgba(245,190,44,0.4)]'
-                : 'scale-125 z-50 border-2 border-[var(--ks-patina)] ring-4 ring-[var(--ks-rule-patina)] shadow-[0_0_18px_rgba(70,210,188,0.4)]'
+                ? 'z-50 border-2 border-[var(--ks-kinpaku)] ring-4 ring-[var(--ks-rule-strong)] shadow-[0_0_20px_rgba(245,190,44,0.45)]'
+                : 'z-50 border-2 border-[var(--ks-patina)] ring-4 ring-[var(--ks-rule-patina)] shadow-[0_0_20px_rgba(70,210,188,0.45)]'
               : isWorld
-              ? 'z-20 border-2 border-[var(--ks-kinpaku)] hover:border-[var(--ks-kinpaku-glint)]'
-              : 'z-20 border-2 border-[var(--ks-patina)] hover:border-[var(--ks-patina-pale)]'
+              ? 'z-20 border-2 border-[var(--ks-kinpaku)] group-hover:border-[var(--ks-kinpaku-glint)]'
+              : 'z-20 border-2 border-[var(--ks-patina)] group-hover:border-[var(--ks-patina-pale)]'
           }">
             ${iconImgHtml}
-            <span class="absolute -bottom-1 -right-1 px-1 py-0.2 text-[8px] font-mono font-bold rounded-xs ${
+            <span class="wonder-marker-badge absolute -bottom-1 -right-1 px-1 py-0.2 text-[8px] font-mono font-bold rounded-xs ${
               isWorld
                 ? 'bg-[var(--ks-kinpaku)] text-[var(--ks-dark-ink)]'
                 : 'bg-[var(--ks-patina)] text-[var(--ks-dark-ink)]'

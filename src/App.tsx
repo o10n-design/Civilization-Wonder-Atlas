@@ -548,7 +548,7 @@ export default function App() {
       />
 
       {/* 7. Neo Kinpaku Minimal Footer Bar with Map Layer, Interactive Marker Toggles & Theme Switcher */}
-      <footer className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex items-center gap-1.5 sm:gap-2 bg-[var(--ks-raised-lacquer)]/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-xs border border-[var(--ks-rule)] text-[11px] text-[var(--ks-text-muted)] shadow-2xl transition-colors max-w-[calc(100vw-24px)] overflow-x-auto sm:overflow-visible no-scrollbar">
+      <footer className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto w-max max-w-[calc(100vw-24px)] whitespace-nowrap flex items-center gap-1.5 sm:gap-2 bg-[var(--ks-raised-lacquer)]/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-xs border border-[var(--ks-rule)] text-[11px] text-[var(--ks-text-muted)] shadow-2xl transition-colors overflow-x-auto sm:overflow-visible no-scrollbar">
         {/* Interactive Theme Switcher Button (Text: Light / Dark) */}
         <button
           onClick={handleToggleTheme}
